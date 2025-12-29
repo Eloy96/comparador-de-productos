@@ -1,0 +1,504 @@
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<style type="text/css">/* Reset completo para evitar herencia de estilos */
+        .comp-container, 
+        .comp-container * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            line-height: 1.4;
+            color: #333;
+        }
+        
+        /* Contenedor principal */
+        .comp-container {
+            max-width: 100%;
+            background: white;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        /* Barra de progreso compacta */
+        .comp-progress-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .comp-progress-step {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ddd;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            position: relative;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .comp-progress-step.active {
+            background: #4285F4;
+            color: white;
+        }
+        
+        .comp-progress-step.completed {
+            background: #34A853;
+            color: white;
+        }
+        
+        /* Pasos del comparador */
+        .comp-step {
+            display: none;
+        }
+        
+        .comp-step.active {
+            display: block;
+        }
+        
+        /* Elementos de formulario */
+        .comp-select, .comp-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            margin: 5px 0 10px;
+        }
+        
+        .comp-btn {
+            background: #4285F4;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+        
+        .comp-btn:hover {
+            background: #3367D6;
+        }
+        
+        .comp-btn.back {
+            background: #EA4335;
+        }
+        
+        .comp-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        /* Lista de productos */
+        .comp-product-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .comp-product-card {
+            border: 1px solid #e0e0e0;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .comp-product-card.selected {
+            background: #e8f0fe;
+            border-color: #4285F4;
+        }
+        
+        .comp-product-card img {
+            width: 100%;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+        
+        /* Tabla de comparación */
+        .comp-comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+        
+        .comp-comparison-table th, 
+        .comp-comparison-table td {
+            border: 1px solid #e0e0e0;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        
+        .comp-comparison-table th {
+            background-color: #f5f5f5;
+            position: sticky;
+            top: 0;
+        }
+        
+        .comp-comparison-img {
+            max-width: 80px;
+            max-height: 80px;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .comp-comparison-desc {
+            max-width: 250px; 
+            max-height: 120px; 
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.5; 
+            white-space: pre-wrap; 
+            word-wrap: break-word; 
+        }
+        
+        /* Botón sticky */
+        .comp-sticky-btn {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 5px 0;
+            z-index: 10;
+            margin-bottom: 5px;
+        }
+        
+        /* Enlaces */
+        .comp-product-link {
+            display: inline-block;
+            background: #34A853;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            text-decoration: none;
+            font-size: 12px;
+        }
+        
+        /* Scroll para tabla en móviles */
+        .comp-table-container {
+            overflow-x: auto;
+            max-width: 100%;
+            margin: 10px 0;
+        }
+</style>
+<div class="comp-container">
+<div class="comp-progress-bar">
+<div class="comp-progress-step active" id="comp-progress1">1</div>
+
+<div class="comp-progress-step" id="comp-progress2">2</div>
+
+<div class="comp-progress-step" id="comp-progress3">3</div>
+
+<div class="comp-progress-step" id="comp-progress4">4</div>
+</div>
+
+<div class="comp-step active" id="comp-step1">
+<h3>&iquest;Qu&eacute; tipo de producto deseas comparar?</h3>
+<select class="comp-select" id="comp-department"><option value="">Selecciona un departamento</option></select><button class="comp-btn" id="comp-next1">Siguiente</button></div>
+
+<div class="comp-step" id="comp-step2">
+<h3>Elige una categor&iacute;a</h3>
+<select class="comp-select" id="comp-category"><option value="">Selecciona una categor&iacute;a</option></select><button class="comp-btn back" onclick="compPrevStep(2)">Volver</button><button class="comp-btn" id="comp-next2">Siguiente</button></div>
+
+<div class="comp-step" id="comp-step3">
+<div class="comp-sticky-btn"><button class="comp-btn" disabled="disabled" id="comp-compare-btn">Comparar (<span id="comp-selected-count">0</span>/5)</button></div>
+
+<h3>Busca productos para comparar</h3>
+<input autocomplete="off" class="comp-input" id="comp-search" placeholder="Ej: mochila frozen" type="text" />
+<div class="comp-product-list" id="comp-product-list">&nbsp;</div>
+<button class="comp-btn back" onclick="compPrevStep(3)">Volver</button></div>
+
+<div class="comp-step" id="comp-step4">
+<h3>Comparaci&oacute;n de Productos</h3>
+
+<div id="comp-comparison-container">&nbsp;</div>
+<button class="comp-btn back" onclick="compPrevStep(4)">Volver</button><button class="comp-btn" onclick="compReset()">Nueva comparaci&oacute;n</button></div>
+</div>
+<script>
+    // Configuración con tus columnas
+    const COMP_COLUMNS = {
+        ID: 'id',
+        DEPT: 'departamento',
+        CAT: 'categoria',
+        NAME: 'nombre',
+        BRAND: 'marca',
+        PRICE: 'precio',
+        // --- CORRECCIÓN AQUÍ --- 
+        // Se corrigió el error de tipeo de 'tamario' a 'tamaño'
+        SIZE: 'tamaño', 
+        DESC: 'descripcion',
+        IMG: 'imagenurl',
+        URL: 'producturl',
+        STOCK: 'stock',
+        OFFER: 'en_oferta'
+    };
+
+    // URL de tu Google Sheets
+    const COMP_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRcgPrLy7xUJNgGkOHYgiVUQ1ekoLxdIj2ygjEogYMakcFrifJT7Yob3Nvv6KZVKq62QbYlFWsv30rl/pub?gid=0&single=true&output=csv";
+
+    // Variables de estado
+    let compProducts = [];
+    let compSelectedProducts = [];
+    let compCurrentStep = 1;
+
+    // Cargar datos desde Google Sheets
+    async function compLoadCSV() {
+        try {
+            const response = await fetch(COMP_CSV_URL);
+            const csvData = await response.text();
+            compParseCSV(csvData);
+        } catch (error) {
+            console.error('Error:', error);
+            alert('No se pudieron cargar los productos. Por favor intenta más tarde.');
+        }
+    }
+
+    function compParseCsvLine(line) {
+        const values = [];
+        const regex = /("([^"]*)"|[^,]+)(?=\s*,|\s*$)/g;
+        let match;
+        while (match = regex.exec(line)) {
+            let value = match[1];
+            if (value.startsWith('"') && value.endsWith('"')) {
+                value = value.slice(1, -1).replace(/""/g, '"');
+            }
+            values.push(value.trim());
+        }
+        return values;
+    }
+
+    function compParseCSV(csv) {
+        const lines = csv.split('\n').filter(line => line.trim() !== '');
+        // La siguiente línea convierte los encabezados a minúsculas para que coincidan con las claves de COMP_COLUMNS
+        const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+        
+        compProducts = lines.slice(1)
+            .map(line => {
+                const values = compParseCsvLine(line);
+                
+                return headers.reduce((obj, header, i) => {
+                    obj[header] = values[i] || '';
+                    return obj;
+                }, {});
+            });
+
+        compInitDepartments();
+    }
+
+    function compInitDepartments() {
+        const departments = [...new Set(compProducts.map(p => p[COMP_COLUMNS.DEPT]))]
+            .filter(dept => dept !== '');
+        
+        const select = document.getElementById('comp-department');
+        
+        departments.forEach(dept => {
+            const option = document.createElement('option');
+            option.value = dept;
+            option.textContent = dept;
+            select.appendChild(option);
+        });
+    }
+
+    // Navegación entre pasos
+    function compUpdateProgress(step) {
+        document.querySelectorAll('.comp-progress-step').forEach((el, i) => {
+            el.classList.remove('active', 'completed');
+            if (i + 1 === step) el.classList.add('active');
+            else if (i + 1 < step) el.classList.add('completed');
+        });
+    }
+
+    function compNextStep(step) {
+        document.querySelector(`.comp-step.active`).classList.remove('active');
+        document.getElementById(`comp-step${step}`).classList.add('active');
+        compCurrentStep = step;
+        compUpdateProgress(step);
+    }
+
+    function compPrevStep(step) {
+        compNextStep(step - 1);
+    }
+
+    function compReset() {
+        compSelectedProducts = [];
+        document.getElementById('comp-selected-count').textContent = '0';
+        document.getElementById('comp-compare-btn').disabled = true;
+        document.getElementById('comp-department').value = '';
+        document.getElementById('comp-category').innerHTML = '<option value="">Selecciona una categoría</option>';
+        document.getElementById('comp-search').value = '';
+        compNextStep(1);
+    }
+
+    // Event listeners
+    document.getElementById('comp-next1').addEventListener('click', () => {
+        const dept = document.getElementById('comp-department').value;
+        if (!dept) return alert('Selecciona un departamento');
+        
+        const categories = [...new Set(
+            compProducts.filter(p => p[COMP_COLUMNS.DEPT] === dept).map(p => p[COMP_COLUMNS.CAT])
+        )].filter(cat => cat !== '');
+        
+        if (categories.length === 0) {
+            alert('No hay categorías disponibles para este departamento');
+            return;
+        }
+        
+        const select = document.getElementById('comp-category');
+        select.innerHTML = '<option value="">Selecciona una categoría</option>';
+        
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            select.appendChild(option);
+        });
+        
+        compNextStep(2);
+    });
+
+    document.getElementById('comp-next2').addEventListener('click', () => {
+        const dept = document.getElementById('comp-department').value;
+        const cat = document.getElementById('comp-category').value;
+        
+        if (!cat) return alert('Selecciona una categoría');
+        compRenderProducts(dept, cat);
+        compNextStep(3);
+    });
+
+    document.getElementById('comp-compare-btn').addEventListener('click', () => {
+        if (compSelectedProducts.length < 2) return alert('Selecciona al menos 2 productos');
+        compRenderComparison();
+        compNextStep(4);
+    });
+
+    // Búsqueda inteligente
+    document.getElementById('comp-search').addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        const cards = document.querySelectorAll('.comp-product-card');
+        
+        cards.forEach(card => {
+            const title = card.getAttribute('data-name').toLowerCase();
+            card.style.display = title.includes(term) ? 'block' : 'none';
+        });
+    });
+
+    // Renderizado de productos
+    function compRenderProducts(dept, cat) {
+        const filteredProducts = compProducts.filter(p => 
+            p[COMP_COLUMNS.DEPT] === dept && p[COMP_COLUMNS.CAT] === cat
+        );
+        
+        const container = document.getElementById('comp-product-list');
+        container.innerHTML = '';
+        
+        if (filteredProducts.length === 0) {
+            container.innerHTML = '<p style="grid-column:1/-1;text-align:center;">No hay productos en esta categoría</p>';
+            return;
+        }
+        
+        filteredProducts.forEach(product => {
+            const card = document.createElement('div');
+            card.className = 'comp-product-card';
+            card.setAttribute('data-id', product[COMP_COLUMNS.ID]);
+            card.setAttribute('data-name', product[COMP_COLUMNS.NAME]);
+            
+            card.innerHTML = `
+                ${product[COMP_COLUMNS.IMG] ? 
+                    `<img src="${product[COMP_COLUMNS.IMG]}" alt="${product[COMP_COLUMNS.NAME]}" loading="lazy">` : 
+                    '<div style="height:100px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px;">Sin imagen</div>'}
+                <h4>${product[COMP_COLUMNS.NAME].substring(0, 30)}${product[COMP_COLUMNS.NAME].length > 30 ? '...' : ''}</h4>
+                <p>$${product[COMP_COLUMNS.PRICE] || 'Consultar'}</p>
+            `;
+            
+            card.addEventListener('click', () => compToggleProduct(product, card));
+            container.appendChild(card);
+        });
+    }
+
+    // Selección de productos
+    function compToggleProduct(product, card) {
+        const index = compSelectedProducts.findIndex(p => p[COMP_COLUMNS.ID] === product[COMP_COLUMNS.ID]);
+        
+        if (index === -1) {
+            if (compSelectedProducts.length >= 5) {
+                alert('Máximo 5 productos');
+                return;
+            }
+            compSelectedProducts.push(product);
+            card.classList.add('selected');
+        } else {
+            compSelectedProducts.splice(index, 1);
+            card.classList.remove('selected');
+        }
+        
+        document.getElementById('comp-selected-count').textContent = compSelectedProducts.length;
+        document.getElementById('comp-compare-btn').disabled = compSelectedProducts.length < 2;
+    }
+
+    function compRenderComparison() {
+        const container = document.getElementById('comp-comparison-container');
+        
+        const fields = [
+            { key: COMP_COLUMNS.IMG, name: 'Imagen', type: 'image' },
+            { key: COMP_COLUMNS.BRAND, name: 'Marca' },
+            { key: COMP_COLUMNS.DESC, name: 'Descripción' },
+            { key: COMP_COLUMNS.SIZE, name: 'Tamaño' },
+            { key: COMP_COLUMNS.PRICE, name: 'Precio', type: 'price' },
+            { key: COMP_COLUMNS.OFFER, name: 'Oferta', type: 'offer' },
+            { key: COMP_COLUMNS.URL, name: 'Enlace', type: 'link' }
+        ];
+        
+        let tableHtml = `
+            <div class="comp-table-container">
+                <table class="comp-comparison-table">
+                    <thead>
+                        <tr>
+                            <th>&nbsp;</th>
+                            ${compSelectedProducts.map(p => `<th>${p[COMP_COLUMNS.NAME]}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        fields.forEach(field => {
+            tableHtml += `<tr><td><strong>${field.name}</strong></td>`;
+            compSelectedProducts.forEach(product => {
+                const value = product[field.key] || 'N/A';
+                
+                if (field.type === 'image') {
+                    tableHtml += `<td>${value !== 'N/A' ? `<img src="${value}" alt="${product[COMP_COLUMNS.NAME]}" class="comp-comparison-img">` : 'N/A'}</td>`;
+                } else if (field.type === 'price') {
+                    tableHtml += `<td>${value !== 'N/A' ? `$${value}` : 'Consultar'}</td>`;
+                } else if (field.type === 'offer') {
+                    tableHtml += `<td>${value.toLowerCase() === 'si' ? 'Sí' : 'No'}</td>`;
+                } else if (field.type === 'link') {
+                    tableHtml += `<td>${value !== 'N/A' ? `<a href="${value}" target="_blank" class="comp-product-link">Ver</a>` : 'N/A'}</td>`;
+                } else {
+                    tableHtml += `<td><div class="comp-comparison-desc">${value}</div></td>`;
+                }
+            });
+            tableHtml += '</tr>';
+        });
+
+        tableHtml += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+        
+        container.innerHTML = tableHtml;
+    }
+
+    // Iniciar
+    document.addEventListener('DOMContentLoaded', compLoadCSV);
+</script>
